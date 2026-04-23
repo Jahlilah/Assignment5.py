@@ -1,0 +1,73 @@
+# Program Name: Assignment5.py
+# Course: IT3883/Section 01
+# Student Name: Jaleelah Bachou
+# Assignment Number: Assignment 5
+# Due Date: 04/22/2026
+# Purpose:
+# This program creates a database and stores temperature data
+# from an input file into a table. It then calculates and prints the
+# average temperature for Sunday and Thursday using SQL queries.
+#
+
+
+import sqlite3
+
+# Step 1: Connect to SQLite database (or create it if it doesn't exist)
+connection = sqlite3.connect("temperature_database.db")
+cursor = connection.cursor()
+# Step 2: Create table
+cursor.execute("DROP TABLE IF EXISTS Temperature_Data")
+
+cursor.execute("""
+CREATE TABLE Temperature_Data (
+    ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Day_Of_Week TEXT,
+    Temperature_Value REAL
+)
+""")
+# Read input file and insert data
+file_name = "Assignment5input.txt"   # make sure this matches your file name
+
+with open(file_name, "r") as file:
+    for line in file:
+        # Remove extra spaces/newlines
+        line = line.strip()
+
+        # Skip empty lines
+        if line == "":
+            continue
+
+        # Split based on space (matches your file format)
+        parts = line.split()
+
+        # Extract day and temperature
+        day = parts[0]
+        temperature = float(parts[1])
+
+        # Insert into database
+        cursor.execute("""
+        INSERT INTO Temperature_Data (Day_Of_Week, Temperature_Value)
+        VALUES (?, ?)
+        """, (day, temperature))
+connection.commit()
+
+# Calculate averages
+
+cursor.execute("""
+SELECT AVG(Temperature_Value)
+FROM Temperature_Data
+WHERE Day_Of_Week = 'Sunday'
+""")
+sunday_avg = cursor.fetchone()[0]
+
+cursor.execute("""
+SELECT AVG(Temperature_Value)
+FROM Temperature_Data
+WHERE Day_Of_Week = 'Thursday'
+""")
+thursday_avg = cursor.fetchone()[0]
+
+print("Average Temperature for Sunday:", round(sunday_avg, 2))
+print("Average Temperature for Thursday:", round(thursday_avg, 2))
+
+connection.close()
